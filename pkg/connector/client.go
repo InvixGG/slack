@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"net/http"
 	"slices"
 	"strings"
 	"sync"
@@ -66,7 +67,8 @@ const slackMaxRetries = 5
 
 const maxServerErrorConnectAttempts = 10
 
-func makeSlackClient(log *zerolog.Logger, token, cookieToken, appToken string) *slack.Client {
+// dbdCookie is the browser's dbd cookie in its wire format. Slack answers 403 to a browser session that sends d without it.
+func makeSlackClient(log *zerolog.Logger, token, cookieToken, dbdCookie, appToken string) *slack.Client {
 	options := []slack.Option{
 		slack.OptionLog(slackgoZerolog{Logger: log.With().Str("component", "slackgo").Logger()}),
 		slack.OptionDebug(log.GetLevel() == zerolog.TraceLevel),
@@ -74,6 +76,9 @@ func makeSlackClient(log *zerolog.Logger, token, cookieToken, appToken string) *
 	}
 	if cookieToken != "" {
 		options = append(options, slack.OptionCookie("d", cookieToken))
+		if dbdCookie != "" {
+			options = append(options, slack.OptionCookieRAW(&http.Cookie{Name: "dbd", Value: dbdCookie, Path: "/", Domain: ".slack.com", Secure: true}))
+		}
 	} else if appToken != "" {
 		options = append(options, slack.OptionAppLevelToken(appToken))
 	}
@@ -94,7 +99,7 @@ func (s *SlackConnector) LoadUserLogin(ctx context.Context, login *bridgev2.User
 			starredChannels: exsync.NewSet[string](),
 		}
 	} else {
-		client := makeSlackClient(&login.Log, meta.Token, meta.CookieToken, meta.AppToken)
+		client := makeSlackClient(&login.Log, meta.Token, meta.CookieToken, meta.DBDCookie, meta.AppToken)
 		sc = &SlackClient{
 			Main:       s,
 			UserLogin:  login,
@@ -805,6 +810,7 @@ func (s *SlackClient) LogoutRemote(ctx context.Context) {
 	meta := s.UserLogin.Metadata.(*slackid.UserLoginMetadata)
 	meta.Token = ""
 	meta.CookieToken = ""
+	meta.DBDCookie = ""
 	meta.AppToken = ""
 }
 
@@ -812,6 +818,7 @@ func (s *SlackClient) invalidateSession(ctx context.Context, state status.Bridge
 	meta := s.UserLogin.Metadata.(*slackid.UserLoginMetadata)
 	meta.Token = ""
 	meta.CookieToken = ""
+	meta.DBDCookie = ""
 	err := s.UserLogin.Save(ctx)
 	if err != nil {
 		zerolog.Ctx(ctx).Err(err).Msg("Failed to save user login after invalidating session")

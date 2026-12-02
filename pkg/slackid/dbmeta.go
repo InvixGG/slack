@@ -36,6 +36,7 @@ type UserLoginMetadata struct {
 	Email       string `json:"email"`
 	Token       string `json:"token"`
 	CookieToken string `json:"cookie_token,omitempty"`
+	DBDCookie   string `json:"dbd_cookie,omitempty"`
 	AppToken    string `json:"app_token,omitempty"`
 }
 

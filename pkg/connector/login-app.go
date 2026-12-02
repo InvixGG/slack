@@ -64,7 +64,7 @@ func (s *SlackAppLogin) Cancel() {}
 
 func (s *SlackAppLogin) SubmitUserInput(ctx context.Context, input map[string]string) (*bridgev2.LoginStep, error) {
 	token, appToken := input["bot_token"], input["app_token"]
-	client := makeSlackClient(&s.User.Log, token, "", appToken)
+	client := makeSlackClient(&s.User.Log, token, "", "", appToken)
 	info, err := client.AuthTestContext(ctx)
 	if err != nil {
 		return nil, wrapSlackLoginError(err)

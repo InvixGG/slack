@@ -124,6 +124,14 @@ func slackTokenCookiesParams(url string) *bridgev2.LoginCookiesParams {
 				CookieDomain: "slack.com",
 			}},
 			Pattern: `^xoxd-[a-zA-Z0-9/+=]+$`,
+		}, {
+			ID:       "dbd_cookie",
+			Required: false,
+			Sources: []bridgev2.LoginCookieFieldSource{{
+				Type:         bridgev2.LoginCookieTypeCookie,
+				Name:         "dbd",
+				CookieDomain: "slack.com",
+			}},
 		}},
 		ExtractJS: ExtractSlackTokenJS,
 	}
@@ -141,8 +149,8 @@ func (s *SlackTokenLogin) Start(ctx context.Context) (*bridgev2.LoginStep, error
 func (s *SlackTokenLogin) Cancel() {}
 
 func (s *SlackTokenLogin) SubmitCookies(ctx context.Context, input map[string]string) (*bridgev2.LoginStep, error) {
-	token, cookieToken := input["auth_token"], input["cookie_token"]
-	client := makeSlackClient(&s.User.Log, token, cookieToken, "")
+	token, cookieToken, dbdCookie := input["auth_token"], input["cookie_token"], input["dbd_cookie"]
+	client := makeSlackClient(&s.User.Log, token, cookieToken, dbdCookie, "")
 	if err := client.FetchVersionData(ctx); err != nil {
 		zerolog.Ctx(ctx).Warn().Err(err).Msg("Failed to fetch version data")
 	}
@@ -157,6 +165,7 @@ func (s *SlackTokenLogin) SubmitCookies(ctx context.Context, input map[string]st
 			Email:       info.Self.Profile.Email,
 			Token:       token,
 			CookieToken: cookieToken,
+			DBDCookie:   dbdCookie,
 		},
 	}, &bridgev2.NewLoginParams{
 		DeleteOnConflict:  true,

@@ -63,7 +63,7 @@ var (
 	msgStepTwoFactorFailed           = L.Define("login.step.two_factor.instructions.failed", "Slack did not complete two-factor authentication. Check the code and try again.")
 	msgStepBrowserInstructions       = L.Define("login.step.browser.instructions", "{workspace} doesn't support email sign-in. Sign in to it in the browser to continue.")
 	msgStepBrowserSSO                = L.Define("login.step.browser.instructions.sso", "{workspace} uses single sign-on. Sign in with your organization's account in the browser to continue.")
-	msgStepAuthTokenInstructions     = L.Define("login.step.auth_token.instructions", "Enter a JSON object with your auth token and cookie token, or a cURL command copied from browser devtools.\n\nFor example: `{\"auth_token\":\"xoxc-...\",\"cookie_token\":\"xoxd-...\"}`")
+	msgStepAuthTokenInstructions     = L.Define("login.step.auth_token.instructions", "Enter a JSON object with your auth token and cookie tokens, or a cURL command copied from browser devtools.\n\nFor example: `{\"auth_token\":\"xoxc-...\",\"cookie_token\":\"xoxd-...\",\"dbd_cookie\":\"...\"}`")
 	msgStepCompleteInstructions      = L.Define(
 		"login.step.complete.instructions", "Successfully logged into {workspace} as {user}",
 		l10n.WithComment("user is the Slack account's email address or username"),
